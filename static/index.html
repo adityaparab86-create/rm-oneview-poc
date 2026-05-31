@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Altus Private — RM OneView</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#16201c;--ink-soft:#4a5751;--paper:#f4f1e9;--paper-2:#ece7da;--card:#fbfaf5;
+    --line:#d9d2c2;--line-strong:#c3bca9;--green:#1f6b4f;--green-deep:#13503a;--gold:#b8893a;
+    --gold-soft:#e8d9b8;--red:#a8412f;--red-soft:#f0d9d2;--blue:#3a5a78;--blue-soft:#dbe5ee;
+    --amber:#c08a1e;--amber-soft:#f3e6c4;--shadow:0 1px 2px rgba(22,32,28,.06),0 8px 24px rgba(22,32,28,.06);
+    --shadow-lg:0 2px 4px rgba(22,32,28,.08),0 18px 48px rgba(22,32,28,.12);}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--paper);color:var(--ink);font-family:'Newsreader',Georgia,serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle at 12% 8%,rgba(31,107,79,.05),transparent 45%),radial-gradient(circle at 88% 90%,rgba(184,137,58,.05),transparent 45%);background-attachment:fixed;min-height:100vh}
+  .mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+
+  /* ---------- LOGIN ---------- */
+  .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .login{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);width:100%;max-width:400px;overflow:hidden}
+  .login .top{background:linear-gradient(150deg,var(--green-deep),var(--green));padding:26px 28px;color:var(--gold-soft)}
+  .login .crest{width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#fff;margin-bottom:14px}
+  .login .top h1{font-family:'Fraunces',serif;font-weight:500;font-size:21px;color:#fff}
+  .login .top p{font-size:12px;color:rgba(232,217,184,.85);margin-top:3px;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em}
+  .login .body{padding:24px 28px 28px}
+  .demo-banner{background:var(--amber-soft);border-bottom:1px solid #e0c478;color:#7a5410;font-size:12px;line-height:1.5;padding:11px 28px}
+  .demo-banner strong{color:#5e3f0c}
+  .login label{font-size:12px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:6px}
+  .login input{width:100%;padding:11px 13px;border:1px solid var(--line-strong);border-radius:9px;font-family:'Newsreader',serif;font-size:15px;margin-bottom:16px;background:var(--paper);transition:.15s}
+  .login input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(31,107,79,.12)}
+  .login button{width:100%;padding:12px;background:var(--green-deep);color:var(--gold-soft);border:none;border-radius:9px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:.15s;font-weight:600}
+  .login button:hover{background:var(--green)}
+  .login .err{color:var(--red);font-size:13px;margin-bottom:12px;min-height:18px}
+  .login .hint{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);line-height:1.7}
+  .login .hint code{font-family:'IBM Plex Mono',monospace;background:var(--paper-2);padding:1px 6px;border-radius:4px;font-size:11px}
+  .login .hint b{color:var(--ink)}
+
+  /* ---------- APP CHROME ---------- */
+  header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(244,241,233,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:13px}
+  .crest2{width:38px;height:38px;border-radius:9px;background:linear-gradient(150deg,var(--green-deep),var(--green));display:grid;place-items:center;color:var(--gold-soft);font-family:'Fraunces',serif;font-weight:600;font-size:19px}
+  .brand h1{font-family:'Fraunces',serif;font-weight:500;font-size:18px}
+  .brand .sub{font-size:11.5px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase;font-family:'IBM Plex Mono',monospace}
+  .topright{display:flex;align-items:center;gap:14px}
+  .badge{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:20px;background:var(--paper-2);color:var(--ink-soft);border:1px solid var(--line)}
+  .greeting{text-align:right;line-height:1.25}
+  .greeting .lo{font-size:12px;color:var(--ink-soft)}
+  .greeting .hi{font-family:'Fraunces',serif;font-size:15px}
+  .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:#fff;background:var(--gold)}
+  .logout{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line-strong);background:transparent;color:var(--ink-soft);padding:7px 12px;border-radius:8px;cursor:pointer;transition:.15s}
+  .logout:hover{border-color:var(--red);color:var(--red)}
+  .tour-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--gold);background:var(--amber-soft);color:#8a5e10;padding:7px 12px;border-radius:8px;cursor:pointer;transition:.15s}
+  .tour-btn:hover{background:var(--gold);color:#fff}
+
+  .wrap{max-width:1320px;margin:0 auto;padding:22px 28px 80px}
+  .ribbon{display:flex;align-items:center;gap:14px;padding:13px 20px;border-radius:14px;margin-bottom:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .ribbon .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .ribbon .msg{font-size:14px;flex:1}
+  .ribbon .rank{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:5px 11px;border-radius:20px;white-space:nowrap}
+
+  .pulse-row{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-bottom:18px;align-items:start}
+  @media(max-width:980px){.pulse-row{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .scorecard{padding:4px 20px 18px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;gap:10px}
+  .card-head h2{font-family:'Fraunces',serif;font-weight:500;font-size:16.5px;display:flex;align-items:center;gap:9px}
+  .tag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);border:1px solid var(--line-strong);padding:3px 8px;border-radius:20px;white-space:nowrap}
+  .ico{width:18px;height:18px;stroke:var(--green);stroke-width:1.6;fill:none}
+
+
+  .qual-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(100deg,rgba(31,107,79,.08),rgba(184,137,58,.06));border:1px solid var(--gold-soft);border-radius:12px;padding:13px 16px;margin-bottom:16px}
+  .qual-banner .lbl{font-size:12.5px;color:var(--ink-soft)}
+  .qual-banner .big{font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1}
+  .qual-pill{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.05em;padding:6px 12px;border-radius:30px;text-transform:uppercase;white-space:nowrap}
+  .kra-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:560px){.kra-grid{grid-template-columns:1fr}}
+  .kra{border:1px solid var(--line);border-radius:11px;padding:12px 13px;background:var(--paper);transition:.18s}
+  .kra.gate{border-left:3px solid var(--red)}.kra.cleared{border-left:3px solid var(--green)}
+  .kra .kratop{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+  .kra .name{font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+  .kra .gatemk{font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.08em;padding:1px 5px;border-radius:4px}
+  .kra .gatemk.open{color:var(--red);border:1px solid var(--red-soft);background:var(--red-soft)}
+  .kra .gatemk.ok{color:var(--green-deep);border:1px solid rgba(31,107,79,.25);background:rgba(31,107,79,.1)}
+  .kra .pct{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600}
+  .bar{height:7px;background:var(--paper-2);border-radius:6px;overflow:hidden;position:relative}
+  .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;display:block}
+  .bar .target-mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.45}
+  .kra .meta{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--ink-soft)}
+
+  .plan-card{max-height:var(--kra-h,460px);display:flex;flex-direction:column;overflow:hidden}
+  .plan{padding:6px 16px 16px;overflow-y:auto;flex:1}
+  .task{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-radius:10px;border:1px solid transparent;transition:opacity .2s}
+  .task.priority{background:linear-gradient(100deg,rgba(168,65,47,.05),transparent);border-color:var(--red-soft)}
+  .task.done{opacity:.45;background:none;border-color:transparent}.task.done .ttitle{text-decoration:line-through;color:var(--ink-soft)}
+  .check{flex-shrink:0;width:20px;height:20px;border-radius:6px;border:1.8px solid var(--line-strong);margin-top:2px;cursor:pointer;display:grid;place-items:center;transition:.15s;background:var(--card)}
+  .check.on{background:var(--green);border-color:var(--green)}.check.on::after{content:"✓";color:#fff;font-size:13px;font-weight:700}
+  .tbody{flex:1;min-width:0}.ttitle{font-size:14px;font-weight:500}
+  .tsub{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+  .tmeta{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .chip{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--ink-soft);background:var(--card)}
+  .chip.gate{color:#fff;background:var(--red);border-color:var(--red);font-weight:600}
+  .chip.gate-cleared{color:#fff;background:var(--green);border-color:var(--green);font-weight:600}
+  .chip.rev{color:var(--green-deep);background:rgba(31,107,79,.1);border-color:rgba(31,107,79,.25)}
+  .chip.risk{color:var(--red);background:var(--red-soft);border-color:#e3bcb0}
+  .rule{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--blue);background:var(--blue-soft);border:1px dashed #aebfd0;padding:3px 8px;border-radius:5px;margin-top:6px;display:inline-block}
+
+  .section-title{display:flex;align-items:center;gap:12px;margin:30px 2px 14px}
+  .section-title h2{font-family:'Fraunces',serif;font-weight:500;font-size:21px}
+  .section-title .hr{flex:1;height:1px;background:linear-gradient(90deg,var(--line-strong),transparent)}
+  .section-title .count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft)}
+
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:980px){.cols{grid-template-columns:1fr}}
+  .col-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .col-card .ch{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+  .col-card .ch .cdot{width:9px;height:9px;border-radius:50%}
+  .col-card .ch h3{font-family:'Fraunces',serif;font-weight:500;font-size:15px}
+  .col-card .ch .n{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft)}
+  .lead{padding:12px 16px;border-bottom:1px solid var(--line)}.lead:last-child{border-bottom:none}
+  .lead.gatelead{background:linear-gradient(100deg,rgba(168,65,47,.04),transparent)}
+  .lead .lt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lead .nm{font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:7px}
+  .seed{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-family:'Fraunces',serif;font-size:11px;font-weight:600;color:#fff;background:var(--blue)}
+  .lead .val{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600}
+  .lead .ls{font-size:11.5px;color:var(--ink-soft);margin-top:4px;padding-left:31px}
+  .lead .lact{margin-top:8px;padding-left:31px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .gateflag{font-family:'IBM Plex Mono',monospace;font-size:8.5px;font-weight:600;letter-spacing:.05em;color:#fff;background:var(--red);padding:2px 6px;border-radius:4px;text-transform:uppercase}
+  .gateflag.cleared{background:var(--green)}
+  .rule-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--blue);background:var(--blue-soft);border:1px dashed #aebfd0;padding:2px 6px;border-radius:4px}
+  .brief-btn{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--gold);color:#8a5e10;background:var(--amber-soft);padding:3px 9px;border-radius:5px;cursor:pointer;transition:.15s}
+  .brief-btn:hover{background:var(--gold);color:#fff}
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(22,32,28,.45);backdrop-filter:blur(3px);z-index:200;display:none;place-items:center;padding:24px}
+  .modal-bg.show{display:grid}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);width:100%;max-width:560px;max-height:88vh;overflow:auto}
+  .modal .mh{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+  .modal .mh h3{font-family:'Fraunces',serif;font-weight:500;font-size:18px;display:flex;align-items:center;gap:9px}
+  .modal .mh .x{border:none;background:var(--paper-2);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;color:var(--ink-soft)}
+  .modal .mb{padding:18px 22px 24px}
+  .ai-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;background:var(--amber-soft);color:#8a5e10;border:1px solid #e0c478;padding:3px 8px;border-radius:20px}
+  .brief-sec{margin-bottom:16px}
+  .brief-sec h4{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px}
+  .brief-sec p{font-size:14px;line-height:1.55}
+  .brief-sec ul{margin:0;padding-left:18px}.brief-sec li{font-size:13.5px;margin-bottom:5px;line-height:1.5}
+  .nextstep{background:rgba(31,107,79,.08);border:1px solid rgba(31,107,79,.2);border-radius:10px;padding:12px 14px;font-size:13.5px}
+  .nextstep b{color:var(--green-deep)}
+  .privacy-box{margin-top:18px;border:1px dashed var(--line-strong);border-radius:11px;overflow:hidden}
+  .privacy-box .pbh{background:var(--paper-2);padding:9px 14px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.04em;color:var(--ink-soft);display:flex;align-items:center;gap:7px}
+  .privacy-box .pbb{padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.6;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+  .privacy-note{font-size:11.5px;color:var(--ink-soft);font-style:italic;padding:9px 14px;border-top:1px solid var(--line)}
+  .loadingdots{font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);font-size:13px;padding:30px;text-align:center}
+
+  .camp-card{background:linear-gradient(135deg,var(--green-deep),#0d3829);border-radius:16px;padding:2px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+  .camp-inner{padding:18px 22px;color:var(--gold-soft)}
+  .camp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .camp-head h2{font-family:'Fraunces',serif;color:#fff;font-weight:500;font-size:17px}
+  .camp-badge{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:rgba(184,137,58,.25);color:var(--gold-soft);padding:4px 10px;border-radius:20px;border:1px solid rgba(184,137,58,.4)}
+  .camp-list{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  @media(max-width:980px){.camp-list{grid-template-columns:1fr}}
+  .camp-item{background:rgba(255,255,255,.06);border:1px solid rgba(232,217,184,.18);border-radius:11px;padding:14px}
+  .camp-item .ct{font-family:'Fraunces',serif;color:#fff;font-size:14.5px;font-weight:500;margin-bottom:4px}
+  .camp-item .cs{font-size:12px;color:rgba(232,217,184,.8);margin-bottom:10px}
+  .camp-item .cm{display:flex;align-items:center;justify-content:space-between}
+  .camp-item .cleads{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold-soft)}
+  .camp-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;background:var(--gold-soft);color:var(--green-deep);border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:600}
+
+  .intel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media(max-width:980px){.intel-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.intel-grid{grid-template-columns:1fr}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--shadow)}
+  .stat .k{font-size:11.5px;color:var(--ink-soft)}
+  .stat .v{font-family:'Fraunces',serif;font-size:28px;font-weight:600;margin-top:5px}
+  .stat .d{font-family:'IBM Plex Mono',monospace;font-size:11px;margin-top:5px;color:var(--ink-soft)}
+  .intel-wide{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;margin-top:14px}
+  .intel-wide h3{font-family:'Fraunces',serif;font-weight:500;font-size:15px;margin-bottom:13px}
+  .segrow{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+  .segrow .sl{width:130px;font-size:12.5px}
+  .segrow .sb{flex:1;height:22px;background:var(--paper-2);border-radius:6px;overflow:hidden}
+  .segrow .sb i{display:block;height:100%;border-radius:6px}
+  .segrow .sv{width:78px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600}
+
+  /* manager table */
+  .mtable{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .mtable .row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.4fr;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line);align-items:center}
+  .mtable .row.head{background:var(--paper-2);font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+  .mtable .row:last-child{border-bottom:none}
+  .mtable .nm{font-weight:500;display:flex;align-items:center;gap:9px}
+  .mtable .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:'Fraunces',serif;font-size:12px;font-weight:600}
+  .pillv{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;display:inline-block}
+
+  .footnote{text-align:center;margin-top:40px;font-size:11.5px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace}
+  .hidden{display:none}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:10px;font-size:13px;box-shadow:var(--shadow-lg);z-index:100;transition:.35s cubic-bezier(.2,.8,.2,1)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN ========== -->
+<div class="login-wrap" id="loginView">
+  <div class="login">
+    <div class="top">
+      <div class="crest">A</div>
+      <h1>Altus Private</h1>
+      <p>RM OneView · Secure Sign-in</p>
+    </div>
+    <div class="demo-banner">
+      <strong>⚠ Demo mode</strong> — fictitious bank, fake data, shared demo logins.
+      Not a live system. Built to show how the dashboard and its access control work in practice.
+    </div>
+    <div class="body">
+      <div class="err" id="loginErr"></div>
+      <label>Corporate username</label>
+      <input id="username" autocomplete="off" placeholder="e.g. arao" onkeydown="if(event.key==='Enter')doLogin()">
+      <label>Password</label>
+      <input id="password" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      <button onclick="doLogin()">Sign in</button>
+      <div class="hint">
+        <b>Demo accounts</b> (mimics AD sign-in):<br>
+        RMs — try <code>arao</code>, <code>kmehta</code>, <code>diyer</code> · password <code>rm123</code><br>
+        Managers — <code>msharma</code>, <code>kreddy</code> · password <code>manager123</code><br>
+        <span style="color:var(--green-deep)">Each RM sees only their own book — enforced server-side.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== APP ========== -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="brand">
+      <div class="crest2">A</div>
+      <div><h1>Altus Private — RM OneView</h1><div class="sub" id="brandSub">Daily Cockpit</div></div>
+    </div>
+    <div class="topright">
+      <span class="badge" id="roleBadge">RM</span>
+      <div class="greeting"><div class="lo" id="clock">Good morning</div><div class="hi" id="userName">—</div></div>
+      <div class="avatar" id="avatar">—</div>
+      <button class="tour-btn" id="tourBtn" onclick="startTour()" style="display:none">Quick Tour</button>
+      <button class="logout" onclick="doLogout()">Sign out</button>
+    </div>
+  </header>
+  <div class="wrap" id="content"></div>
+</div>
+
+<!-- TOUR -->
+<div id="tourOverlay" style="display:none;position:fixed;inset:0;z-index:300;pointer-events:none">
+  <svg id="tourSvg" style="position:absolute;inset:0;width:100%;height:100%"><defs><mask id="tourMask"><rect width="100%" height="100%" fill="white"/><rect id="tourHole" rx="10" fill="black"/></mask></defs><rect width="100%" height="100%" fill="rgba(22,32,28,.62)" mask="url(#tourMask)"/></svg>
+  <div id="tourBox" style="position:absolute;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.18);width:320px;padding:20px 22px 16px;pointer-events:all">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span id="tourStep" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em"></span>
+      <button onclick="endTour()" style="border:none;background:var(--paper-2);width:26px;height:26px;border-radius:7px;cursor:pointer;font-size:14px;color:var(--ink-soft)">✕</button>
+    </div>
+    <div id="tourTitle" style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:7px"></div>
+    <div id="tourDesc" style="font-size:13px;color:var(--ink-soft);line-height:1.55;margin-bottom:16px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:5px" id="tourDots"></div>
+      <div style="display:flex;gap:8px">
+        <button id="tourPrev" onclick="tourStep(-1)" style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;border:1px solid var(--line-strong);background:transparent;color:var(--ink-soft);padding:6px 13px;border-radius:8px;cursor:pointer">Back</button>
+        <button id="tourNext" onclick="tourStep(1)" style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;background:var(--green-deep);color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:600"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="briefModal" onclick="if(event.target===this)closeBrief()">
+  <div class="modal">
+    <div class="mh"><h3>✦ Call-prep brief <span class="ai-tag">AI-assisted</span></h3>
+      <button class="x" onclick="closeBrief()">✕</button></div>
+    <div class="mb" id="briefBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="campModal" onclick="if(event.target===this)closeCampaign()">
+  <div class="modal" style="max-width:620px">
+    <div class="mh"><h3 id="campModalTitle">Campaign leads</h3>
+      <button class="x" onclick="closeCampaign()">✕</button></div>
+    <div class="mb" id="campBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');$('toastMsg').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+async function doLogin(){
+  const u=$('username').value.trim(), p=$('password').value;
+  $('loginErr').textContent='';
+  const fd=new FormData(); fd.append('username',u); fd.append('password',p);
+  const r=await fetch('/api/login',{method:'POST',body:fd});
+  if(!r.ok){$('loginErr').textContent='Invalid credentials — check the demo accounts below.';return;}
+  const d=await r.json();
+  enterApp(d.role);
+}
+async function doLogout(){await fetch('/api/logout',{method:'POST'});location.reload();}
+
+function enterApp(role){
+  $('loginView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+  $('roleBadge').textContent=role==='MANAGER'?'Manager':'Relationship Manager';
+  $('brandSub').textContent=role==='MANAGER'?'Team View':'Daily Cockpit';
+  $('tourBtn').style.display=role==='RM'?'':'none';
+  const h=new Date().getHours();
+  $('clock').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  if(role==='MANAGER') loadTeam(); else loadDashboard();
+}
+
+/* ---------- RM DASHBOARD ---------- */
+async function loadDashboard(){
+  const r=await fetch('/api/dashboard'); const d=await r.json();
+  $('userName').textContent=d.name;
+  $('avatar').textContent=d.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+  const tierMsg={
+    struggling:{ribbon:`<strong>One clear win today: your top gate is within reach.</strong> The actions below are ordered so the fastest gate-clears sit on top — you don't have to figure out where to start.`,bg:'var(--amber-soft)',col:'#8a5e10',dot:'var(--amber)',rank:`Up this week ↑`},
+    mid:{ribbon:`<strong>${d.gates_open} gate(s) between you and full bonus.</strong> The priority actions at the top of your plan close them fastest.`,bg:'var(--amber-soft)',col:'#8a5e10',dot:'var(--amber)',rank:`Rank ${d.rank} / 1000`},
+    top:{ribbon:`<strong>All gates cleared — bonus locked.</strong> Your feed now optimizes for stretch revenue and defending your top relationships.`,bg:'rgba(31,107,79,.12)',col:'#13503a',dot:'var(--green)',rank:`Rank ${d.rank} / 1000 · top decile`}
+  }[d.gates_open===0?'top':d.tier] || {ribbon:'',bg:'var(--paper-2)',col:'var(--ink)',dot:'var(--gold)',rank:`Rank ${d.rank}`};
+
+  const kraHTML=d.kras.map(k=>{
+    const cleared=k.gate&&k.pct>=100;
+    const col=k.pct>=100?'var(--green)':k.pct>=70?'var(--gold)':'var(--red)';
+    const mark=k.gate?`<span class="gatemk ${cleared?'ok':'open'}">${cleared?'GATE ✓':'GATE'}</span>`:'';
+    return `<div class="kra ${k.gate?(cleared?'cleared':'gate'):''}">
+      <div class="kratop"><span class="name">${k.name}${mark}</span><span class="pct" style="color:${col}">${k.pct}%</span></div>
+      <div class="bar"><i style="width:${Math.min(k.pct,100)}%;background:linear-gradient(90deg,${col},${col}cc)"></i><span class="target-mark" style="left:100%"></span></div>
+      <div class="meta"><span class="mono">${k.cur}</span><span>of ${k.tgt}</span></div></div>`;
+  }).join('');
+
+  // synthesize a plan from the gate-clearing + risk leads (front-end view of the ranked feed)
+  const planItems=[];
+  const gateChip=d.gates_open===0?'gate-cleared':'gate';
+  (d.leads['Clears a Gate']||[]).slice(0,3).forEach(l=>planItems.push(
+    {t:`Action ${l.name} — ${l.val}`,s:l.ls,chips:[[gateChip,'Clears gate']],rule:l.rule,priority:d.gates_open>0}));
+  (d.leads['Disengagement Risk']||[]).slice(0,2).forEach(l=>planItems.push(
+    {t:`Re-engage ${l.name}`,s:l.ls,chips:[['risk','Disengagement']],rule:l.rule,priority:false}));
+  (d.leads['Revenue Opportunities']||[]).slice(0,2).forEach(l=>planItems.push(
+    {t:`Pursue ${l.name} — ${l.val}`,s:l.ls,chips:[['rev','Revenue']],rule:l.rule,priority:false}));
+  const planHTML=planItems.map((p,i)=>`
+    <div class="task ${p.priority?'priority':''}">
+      <div class="check" onclick="toggleAction(this)"></div>
+      <div class="tbody"><div class="ttitle">${p.t}</div><div class="tsub">${p.s}</div>
+      <div class="tmeta">${p.chips.map(c=>`<span class="chip ${c[0]}">${c[1]}</span>`).join('')}</div>
+      <div class="rule">▸ rule: ${p.rule}</div></div></div>`).join('') || '<div style="padding:14px;color:var(--ink-soft)">No actions queued.</div>';
+
+  const colMeta={'Clears a Gate':['var(--red)',true],'Revenue Opportunities':['var(--green)',false],'Disengagement Risk':['var(--blue)',false]};
+  const order=['Clears a Gate','Revenue Opportunities','Disengagement Risk'];
+  const leadsHTML=order.filter(cat=>d.leads[cat]).map(cat=>{
+    const [color,gate]=colMeta[cat]; const items=d.leads[cat];
+    return `<div class="col-card"><div class="ch"><span class="cdot" style="background:${color}"></span><h3>${cat}</h3><span class="n">${items.length}</span></div>
+    ${items.map(it=>`<div class="lead ${it.clears_gate?'gatelead':''}">
+      <div class="lt"><span class="nm"><span class="seed" style="background:${color}">${it.seed}</span>${it.name}</span><span class="val" style="color:${color}">${it.val}</span></div>
+      <div class="ls">${it.ls}</div>
+      <div class="lact">${it.clears_gate?`<span class="gateflag${d.gates_open===0?' cleared':''}">clears gate</span>`:''}<span class="rule-tag">${it.rule}</span>
+      <button class="brief-btn" onclick="openBrief('${it.name.replace(/'/g,"\\'")}')">✦ Prep brief</button></div></div>`).join('')}</div>`;
+  }).join('');
+
+  const campHTML=(d.campaigns||[]).map(c=>`<div class="camp-item"><div class="ct">${c.title}</div><div class="cs">${c.subtitle}</div>
+    <div class="cm"><span class="cleads">${c.leads}</span><button class="camp-btn" onclick="openCampaign('${c.id}')">${c.btn}</button></div></div>`).join('');
+
+  const b=d.book;
+  const statHTML=[['Total AUM (your book)',b.aum||'—'],['Products / client',b.pc||'—'],['Active (90d)',b.active||'—'],['At-risk balances',(b.atrisk||'—')]]
+    .map((s,i)=>`<div class="stat"><div class="k">${s[0]}</div><div class="v">${s[1]}</div><div class="d">${i===3?(b.atrisk_n||''):(i===1?'vs 7.0 target':'')}</div></div>`).join('');
+  const segHTML=(b.segs||[]).map(s=>`<div class="segrow"><span class="sl">${s.l}</span><span class="sb"><i style="width:${s.pct}%;background:${s.c}"></i></span><span class="sv">${s.v}</span></div>`).join('');
+
+  $('content').innerHTML=`
+    <div class="ribbon" style="background:${tierMsg.bg.replace('var(--amber-soft)','rgba(192,138,30,.06)').replace('rgba(31,107,79,.12)','rgba(31,107,79,.05)')};border-color:${tierMsg.bg}">
+      <span class="dot" style="background:${tierMsg.dot}"></span><span class="msg">${tierMsg.ribbon}</span>
+      <span class="rank" style="background:${tierMsg.bg};color:${tierMsg.col}">${tierMsg.rank}</span></div>
+    <div class="pulse-row">
+      <div class="card" id="kraCard"><div class="card-head"><h2><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>KRA Performance</h2><span class="tag">Month-to-date</span></div>
+        <div class="scorecard"><div class="qual-banner"><div><div class="lbl">Cumulative</div><div class="big mono">${d.cum}%</div></div>
+          <div style="flex:1"></div>
+          <div class="qual-pill" style="${d.gates_open===0?'background:rgba(31,107,79,.12);color:#13503a;border:1px solid rgba(31,107,79,.3)':'background:var(--amber-soft);color:#8a5e10;border:1px solid #e0c478'}">${d.gates_open===0?'All gates cleared':d.gates_open+' gates open'}</div></div>
+          <div class="kra-grid">${kraHTML}</div></div></div>
+      <div class="card plan-card" id="planCard"><div class="card-head"><h2><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Your Plan</h2><span class="tag">${planItems.length} actions</span></div>
+        <div class="plan">${planHTML}</div></div>
+    </div>
+    <div class="camp-card" id="campCard"><div class="camp-inner"><div class="camp-head"><h2>Central Office Campaigns</h2><span class="camp-badge">Priority push · Q2</span></div>
+      <div class="camp-list">${campHTML}</div></div></div>
+    <div class="section-title"><h2>Top Leads &amp; Clients</h2><div class="hr"></div></div>
+    <div class="cols" id="leadsCard">${leadsHTML}</div>
+    <div class="section-title"><h2>Customer Base Intelligence</h2><span class="count">${b.count||''}</span><div class="hr"></div></div>
+    <div class="intel-grid" id="intelCard">${statHTML}</div>
+    <div class="intel-wide"><h3>Book composition &amp; engagement health</h3>${segHTML}</div>
+    <div class="footnote">Live data from server · this account sees only its own book (server-enforced + audit-logged)</div>`;
+  requestAnimationFrame(()=>{
+    const kra=$('kraCard'), plan=$('planCard');
+    if(kra&&plan) plan.style.maxHeight=kra.offsetHeight+'px';
+  });
+}
+
+/* ---------- MANAGER VIEW ---------- */
+async function loadTeam(){
+  const r=await fetch('/api/team'); const d=await r.json();
+  $('userName').textContent=d.name;
+  $('avatar').textContent=d.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  $('avatar').style.background='var(--green)';
+  const rows=d.team.map(t=>{
+    const col=t.tier==='top'?'var(--green)':t.tier==='struggling'?'var(--red)':'var(--gold)';
+    const cumcol=t.cum>=95?'rgba(31,107,79,.12)':t.cum>=65?'var(--amber-soft)':'var(--red-soft)';
+    const cumtxt=t.cum>=95?'#13503a':t.cum>=65?'#8a5e10':'#8a2c1d';
+    const gatecol=t.gates_open===0?'rgba(31,107,79,.12)':'var(--red-soft)';
+    const gatetxt=t.gates_open===0?'#13503a':'#8a2c1d';
+    return `<div class="row"><span class="nm"><span class="av" style="background:${col}">${t.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</span>${t.name}</span>
+      <span class="mono">${t.rank||'—'}</span>
+      <span><span class="pillv" style="background:${cumcol};color:${cumtxt}">${t.cum}%</span></span>
+      <span><span class="pillv" style="background:${gatecol};color:${gatetxt}">${t.gates_open} open</span></span>
+      <span class="mono">${t.clients} clients</span></div>`;
+  }).join('');
+  $('content').innerHTML=`
+    <div class="ribbon" style="background:rgba(31,107,79,.05);border-color:rgba(31,107,79,.2)">
+      <span class="dot" style="background:var(--green)"></span>
+      <span class="msg"><strong>Team oversight.</strong> ${d.team.length} RMs reporting to you. Sorted by cumulative achievement — those with open gates need attention first.</span>
+      <span class="rank" style="background:rgba(31,107,79,.12);color:#13503a">Manager role</span></div>
+    <div class="section-title"><h2>Your Team</h2><span class="count">central visibility · same auth, team-scoped</span><div class="hr"></div></div>
+    <div class="mtable"><div class="row head"><span>Relationship Manager</span><span>Rank</span><span>Cumulative</span><span>Gates</span><span>Book</span></div>${rows}</div>
+    <div class="footnote">Manager account · team aggregates only — no individual client PII shown at this level</div>`;
+}
+
+/* auto-resume if session exists */
+(async()=>{const r=await fetch('/api/me');if(r.ok){const d=await r.json();enterApp(d.role);}})();
+
+/* ---------- CALL-PREP BRIEF (GenAI demo) ---------- */
+async function openBrief(name){
+  const m=$('briefModal'); m.classList.add('show');
+  $('briefBody').innerHTML='<div class="loadingdots">De-identifying client data · sending tokens to model · composing brief…</div>';
+  try{
+    const r=await fetch('/api/brief/'+encodeURIComponent(name));
+    if(!r.ok){$('briefBody').innerHTML='<div class="loadingdots">Could not generate brief for this client.</div>';return;}
+    const d=await r.json(); const b=d.brief;
+    $('briefBody').innerHTML=`
+      <div class="brief-sec"><h4>Client</h4><p style="font-weight:600">${d.client_name}</p></div>
+      <div class="brief-sec"><h4>Summary</h4><p>${b.summary}</p></div>
+      <div class="brief-sec"><h4>Talking points</h4><ul>${b.talking_points.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      <div class="brief-sec"><h4>Watch-outs</h4><ul>${b.watch_outs.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      <div class="nextstep"><b>Suggested next step:</b> ${b.suggested_next_step}</div>`;
+  }catch(e){$('briefBody').innerHTML='<div class="loadingdots">Error generating brief.</div>';}
+}
+function closeBrief(){$('briefModal').classList.remove('show');}
+
+function toggleAction(chk){
+  const task=chk.closest('.task');
+  const completing=!chk.classList.contains('on');
+  chk.classList.toggle('on');
+  task.classList.toggle('done', completing);
+  const list=task.parentElement;
+  if(completing){
+    setTimeout(()=>{ list.appendChild(task); }, 300);
+    toast('Action marked complete ✓');
+  } else {
+    // move back to top on uncheck
+    list.prepend(task);
+  }
+}
+
+async function openCampaign(id){
+  const m=$('campModal'); m.classList.add('show');
+  $('campModalTitle').textContent='Campaign leads';
+  $('campBody').innerHTML='<div class="loadingdots">Loading matched clients…</div>';
+  try{
+    const r=await fetch('/api/campaign/'+encodeURIComponent(id)+'/leads');
+    if(!r.ok){$('campBody').innerHTML='<div class="loadingdots">Could not load leads.</div>';return;}
+    const d=await r.json();
+    $('campModalTitle').textContent=d.campaign.title;
+    if(!d.leads.length){$('campBody').innerHTML='<div style="padding:8px;color:var(--ink-soft)">No matching clients in your book for this campaign.</div>';return;}
+    $('campBody').innerHTML=`
+      <p style="font-size:12px;color:var(--ink-soft);margin:0 0 14px">${d.campaign.subtitle}</p>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="border-bottom:1px solid var(--line);color:var(--ink-soft);font-size:11px;text-transform:uppercase;letter-spacing:.05em">
+          <th style="text-align:left;padding:6px 8px">Client</th>
+          <th style="text-align:left;padding:6px 8px">Segment</th>
+          <th style="text-align:right;padding:6px 8px">AUM</th>
+          <th style="text-align:left;padding:6px 8px">Products</th>
+          <th style="text-align:right;padding:6px 8px">Idle balance</th>
+        </tr></thead>
+        <tbody>${d.leads.map(l=>`<tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:8px"><span class="seed" style="background:var(--green-deep);margin-right:6px">${l.seed}</span>${l.name}</td>
+          <td style="padding:8px;color:var(--ink-soft)">${l.segment}</td>
+          <td style="padding:8px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px">${l.aum}</td>
+          <td style="padding:8px;color:var(--ink-soft);font-size:12px">${l.products}</td>
+          <td style="padding:8px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px">${l.idle||'—'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <div style="margin-top:12px;font-size:11px;color:var(--ink-soft)">${d.leads.length} client${d.leads.length!==1?'s':''} matched in your book</div>`;
+  }catch(e){$('campBody').innerHTML='<div class="loadingdots">Error loading campaign leads.</div>';}
+}
+function closeCampaign(){$('campModal').classList.remove('show');}
+
+/* ============ QUICK TOUR ============ */
+const TOUR_STEPS=[
+  {id:'kraCard',    title:'KRA Performance',         desc:'Your six KRAs tracked month-to-date. Revenue and Activation are gate KRAs — you must clear both to unlock your full bonus. The cumulative score is a simple average of all six.'},
+  {id:'planCard',   title:'Your Plan',               desc:'A prioritised action list auto-generated from your leads. Gate-clearing actions sit at the top. Tick an action when done — it moves to the bottom with a strikethrough.'},
+  {id:'campCard',   title:'Central Office Campaigns',desc:'Campaigns pushed by the central team. Click the CTA button (Open List / View Matches / Start) to see which of your clients match each campaign.'},
+  {id:'leadsCard',  title:'Top Leads & Clients',     desc:'Three columns ranked by impact: Clears a Gate, Revenue Opportunities, and Disengagement Risk. Each lead is derived by the rules engine from your client data.'},
+  {id:'brief',      title:'Call-Prep Brief',         desc:'Click "+ Prep Brief" on any lead to generate an AI-assisted call brief — talking points, watch-outs, and a suggested next step — built from de-identified client data.'},
+  {id:'intelCard',  title:'Customer Base Intelligence', desc:'Aggregate view of your book — total AUM, products per client, active percentage, at-risk balances, and segment breakdown.'},
+];
+
+let _tourIdx=0;
+
+function startTour(){
+  _tourIdx=0;
+  $('tourOverlay').style.display='block';
+  renderTourStep();
+}
+
+function endTour(){
+  $('tourOverlay').style.display='none';
+  document.querySelectorAll('.tour-highlight').forEach(el=>el.classList.remove('tour-highlight'));
+}
+
+function tourStep(dir){
+  _tourIdx=Math.max(0,Math.min(TOUR_STEPS.length-1,_tourIdx+dir));
+  renderTourStep();
+}
+
+function renderTourStep(){
+  const step=TOUR_STEPS[_tourIdx];
+  const total=TOUR_STEPS.length;
+
+  // find target element — 'brief' is special: find first .brief-btn
+  const el=step.id==='brief'
+    ? document.querySelector('.brief-btn')
+    : $(step.id);
+
+  // scroll target into view
+  if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+
+  // update tooltip content
+  $('tourStep').textContent=`Step ${_tourIdx+1} of ${total}`;
+  $('tourTitle').textContent=step.title;
+  $('tourDesc').textContent=step.desc;
+  $('tourNext').textContent=_tourIdx===total-1?'Finish':'Next →';
+  $('tourPrev').style.visibility=_tourIdx===0?'hidden':'visible';
+  if(_tourIdx===total-1){
+    $('tourNext').onclick=endTour;
+  } else {
+    $('tourNext').onclick=()=>tourStep(1);
+  }
+
+  // dots
+  $('tourDots').innerHTML=TOUR_STEPS.map((_,i)=>
+    `<div style="width:7px;height:7px;border-radius:50%;background:${i===_tourIdx?'var(--green-deep)':'var(--line-strong)'}"></div>`
+  ).join('');
+
+  // spotlight hole — wait for scroll to settle
+  setTimeout(()=>{
+    const target=step.id==='brief'?document.querySelector('.brief-btn'):$(step.id);
+    if(!target){return;}
+    const r=target.getBoundingClientRect();
+    const pad=10;
+    const hole=$('tourHole');
+    hole.setAttribute('x',r.left-pad);
+    hole.setAttribute('y',r.top-pad);
+    hole.setAttribute('width',r.width+pad*2);
+    hole.setAttribute('height',r.height+pad*2);
+
+    // position tooltip box
+    const box=$('tourBox');
+    const bw=330, bh=box.offsetHeight||220;
+    const vw=window.innerWidth, vh=window.innerHeight;
+    let left=r.right+16;
+    let top=r.top+r.height/2-bh/2;
+    if(left+bw>vw-12) left=r.left-bw-16;
+    if(left<12) left=Math.max(12,(vw-bw)/2);
+    top=Math.max(12,Math.min(top,vh-bh-12));
+    box.style.left=left+'px';
+    box.style.top=top+'px';
+  },420);
+}
+</script>
+</body>
+</html>

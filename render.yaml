@@ -1,0 +1,20 @@
+# render.yaml — Render Blueprint for the RM OneView POC.
+# Deploy: push this repo to GitHub, then in Render choose "New +" -> "Blueprint"
+# and point it at the repo. Render reads this file and provisions everything.
+#
+# IMPORTANT: keep numInstances = 1. Sessions and the SQLite DB are in-process,
+# so multiple instances would break login stickiness. This is a demo, not scaled infra.
+
+services:
+  - type: web
+    name: rm-oneview-poc
+    runtime: python
+    plan: free
+    numInstances: 1
+    buildCommand: "pip install -r requirements.txt && python seed_data.py"
+    startCommand: "uvicorn app:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: HTTPS_DEPLOY
+        value: "true"
+      - key: PYTHON_VERSION
+        value: "3.12.4"
